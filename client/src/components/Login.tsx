@@ -88,7 +88,7 @@ const Login = () => {
           >
             {mutation.isPending ? "Σύνδεση..." : "ΣΥΝΔΕΣΗ"}
           </button>
-          <Link to="/register">Register</Link>
+          {/* <Link to="/register">Register</Link> */}
         </form>
 
         <p className="text-gray-500 text-center text-xs mt-8">
