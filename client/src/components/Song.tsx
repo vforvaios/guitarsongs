@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { addFavorite, removeFavorite } from "@/services/favorites";
 import { FormControlLabel, Switch } from "@mui/material";
+import ScrollToTop from "./utils/ScrollToTop";
 
 const MIN_SCROLL_SPEED = 1;
 const MAX_SCROLL_SPEED = 10;
@@ -266,6 +267,7 @@ const Song = () => {
 
   return (
     <div className="song-page">
+      <ScrollToTop />
       {isFetching ? (
         <SongSkeleton />
       ) : (
