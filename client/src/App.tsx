@@ -8,7 +8,6 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import AdminLayout from "./layouts/AdminLayout";
 import Songs from "./components/Songs";
 import Song from "./components/Song";
-import ScrollToTop from "./components/utils/ScrollToTop";
 import ArtistSongs from "./components/ArtistSongs";
 import Header from "./components/Header";
 import Artists from "./components/Artists";
@@ -30,7 +29,6 @@ const App = () => {
       <QueryClientProvider client={queryClient}>
         <Router>
           <Header />
-          <ScrollToTop />
           <Routes>
             <Route element={<AppLayout />}>
               <Route index element={<Home />} />
