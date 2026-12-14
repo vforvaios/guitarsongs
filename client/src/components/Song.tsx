@@ -267,7 +267,6 @@ const Song = () => {
 
   return (
     <div className="song-page">
-      <ScrollToTop />
       {isFetching ? (
         <SongSkeleton />
       ) : (
