@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router-dom";
 import SongSkeleton from "./loaders/SongSkeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
 import useChordAudio from "@/hooks/useChordAudio";
+import { toPng } from "html-to-image";
 import {
   ArrowLeft,
   Heart,
@@ -15,14 +16,14 @@ import {
   Plus,
 } from "lucide-react";
 import { addFavorite, removeFavorite } from "@/services/favorites";
-import { FormControlLabel, Switch } from "@mui/material";
-import ScrollToTop from "./utils/ScrollToTop";
+import { Button, FormControlLabel, Switch } from "@mui/material";
 
 const MIN_SCROLL_SPEED = 1;
 const MAX_SCROLL_SPEED = 10;
 
 const Song = () => {
   const [minimized, setMinimized] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const chordContainerRef = useRef<HTMLDivElement | null>(null);
 
   const animationFrameRef = useRef<number | null>(null);
@@ -246,6 +247,40 @@ const Song = () => {
     removeFromFavorites(songId);
   };
 
+  const getSongTitle = (content: any, artist: string) => {
+    const title = content.match(/\{title:\s*(.*?)\}/i)?.[1] ?? "";
+
+    const formattedTitle = title.replace(/\s+/g, "_");
+    const formattedArtist = artist.replace(/\s+/g, "_");
+
+    return `${formattedTitle}-${formattedArtist}`;
+  };
+
+  const handleExportImage = async () => {
+    const element = document.getElementById("song-content");
+
+    if (!element) return;
+    try {
+      setIsGenerating(true);
+      const dataUrl = await toPng(element, {
+        backgroundColor: "#ffffff",
+        pixelRatio: 2,
+      });
+
+      const link = document.createElement("a");
+      link.download = getSongTitle(
+        data?.song[0]?.content,
+        data?.song[0]?.artistName,
+      );
+      link.href = dataUrl;
+      link.click();
+    } catch (error) {
+      console.error("Image generation failed:", error);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   // --------------------------------------------------
   // Cleanup
   // --------------------------------------------------
@@ -317,6 +352,16 @@ const Song = () => {
                 }
                 label="Minimize"
               />
+            </div>
+            <div>
+              <Button
+                variant="contained"
+                disabled={isGenerating}
+                loading={isGenerating}
+                onClick={handleExportImage}
+              >
+                Print
+              </Button>
             </div>
           </div>
 
@@ -490,7 +535,7 @@ const Song = () => {
               ChordPro
           ---------------------------------------- */}
 
-          <div className={`${minimized ? "minimized" : ""}`}>
+          <div id="song-content" className={`${minimized ? "minimized" : ""}`}>
             <ChordProRenderer
               content={data?.song[0]?.content}
               showChords={true}
